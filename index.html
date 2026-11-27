@@ -51,7 +51,34 @@ a{color:#0078d4}
 <p>8 herramientas para primaria, secundaria y preparatoria: ciencias, matemáticas, inglés, emprendimiento, programación y práctica Nimbus GED. Toca una app para abrirla, todo funciona en esta misma página.</p>
 </header>
 <main>
-<section id="home" class="card">
+<!-- ACCESO -->
+<section id="login" class="card">
+<h2>🔐 Acceso para profesores</h2>
+<p>Ingresa con tu usuario y contraseña. Solo profesores registrados pueden entrar a las apps.</p>
+<div class="row"><div><label>Usuario</label><input id="loginUser" placeholder="ej. demo" autocomplete="username"></div><div><label>Contraseña</label><input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"></div></div>
+<button class="btn" onclick="doLogin()">Entrar</button>
+<div class="box hidden" id="loginError" style="color:#b42318"></div>
+<div class="box" style="margin-top:14px"><b>Cuentas de prueba (cámbialas en el panel de administrador):</b><br>Administrador — usuario: <b>admin</b> / contraseña: <b>Admin123</b><br>Profesora demo — usuario: <b>demo</b> / contraseña: <b>Demo123</b><br><small>Nota: en esta versión la tabla de profesores se guarda en el navegador de cada equipo. No es una base de datos central segura: si quieres que un usuario y contraseña valgan igual en todos los colegios y que nadie pueda ver las contraseñas en el código, el siguiente paso es conectarla a una base de datos en servidor (Supabase / Firebase).</small></div>
+</section>
+
+<div id="userBar" class="card hidden" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<span id="userInfo"></span>
+<span><button class="btn secondary" id="adminBtn" onclick="toggleAdmin()">Gestionar profesores</button> <button class="btn secondary" onclick="doLogout()">Cerrar sesión</button></span>
+</div>
+
+<section id="admin" class="card hidden">
+<h2>👩‍🏫 Profesores registrados</h2>
+<p>Tabla de profesores que pueden entrar. Solo el administrador la ve y la edita.</p>
+<table id="teacherTable"></table>
+<h3 style="margin-top:16px">Agregar profesor</h3>
+<div class="row"><div><label>Nombre</label><input id="newName" placeholder="Nombre completo"></div><div><label>Usuario</label><input id="newUser" placeholder="usuario"></div><div><label>Contraseña</label><input id="newPass" placeholder="contraseña"></div><div><label>Rol</label><select id="newRole"><option value="profesor">Profesor</option><option value="admin">Administrador</option></select></div></div>
+<button class="btn" onclick="addTeacher()">Agregar profesor</button>
+<button class="btn secondary" onclick="exportTeachers()">Exportar tabla (JSON)</button>
+<button class="btn secondary" onclick="resetTeachers()">Restablecer cuentas de prueba</button>
+<div class="box hidden" id="adminMsg"></div>
+</section>
+
+<section id="home" class="card hidden">
 <h2>Elige una app</h2>
 <div class="grid" id="homeGrid"></div>
 <p style="margin-top:14px"><small>Ideales como demo en colegios, ferias y clases. ¿Quieres certificarte o llevar estas apps a tu colegio? <a href="https://grupoeducare.com/tarjetasdigitales/dn/marco_bernal/" target="_blank" rel="noopener">Contacta a Marco Bernal, Integra-TE</a>.</small></p>
@@ -176,6 +203,52 @@ a{color:#0078d4}
 </main>
 <footer>Integra-TE / Grupo Educare • Apps educativas interactivas</footer>
 <script>
+// --- CONTROL DE ACCESO: tabla de profesores registrados ---
+const SEED_TEACHERS=[
+{name:'Administrador Integra-TE',user:'admin',pass:'Admin123',role:'admin'},
+{name:'Profesora Demo',user:'demo',pass:'Demo123',role:'profesor'}];
+function loadTeachers(){try{const t=JSON.parse(localStorage.getItem('integra_teachers')||'null');if(Array.isArray(t)&&t.length)return t;}catch(e){}localStorage.setItem('integra_teachers',JSON.stringify(SEED_TEACHERS));return SEED_TEACHERS.slice();}
+function saveTeachers(t){localStorage.setItem('integra_teachers',JSON.stringify(t));}
+let currentUser=null;
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim().toLowerCase();
+  const p=document.getElementById('loginPass').value;
+  const found=loadTeachers().find(t=>t.user.toLowerCase()===u && t.pass===p);
+  const err=document.getElementById('loginError');
+  if(!found){err.textContent='Usuario o contraseña incorrectos. Revisa tus datos o pide a tu administrador que te registre.';err.classList.remove('hidden');return;}
+  currentUser=found; sessionStorage.setItem('integra_session',JSON.stringify(found));
+  showAppContent();
+}
+function showAppContent(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  const bar=document.getElementById('userBar'); bar.classList.remove('hidden'); bar.style.display='flex';
+  document.getElementById('userInfo').innerHTML='👋 <b>'+currentUser.name+'</b> ('+currentUser.role+')';
+  document.getElementById('adminBtn').style.display=currentUser.role==='admin'?'':'none';
+  renderTeachers();
+}
+function doLogout(){currentUser=null;sessionStorage.removeItem('integra_session');document.getElementById('admin').classList.add('hidden');document.getElementById('userBar').classList.add('hidden');document.querySelectorAll('main section:not(#login)').forEach(s=>s.classList.add('hidden'));document.getElementById('login').classList.remove('hidden');document.getElementById('loginPass').value='';window.scrollTo(0,0);}
+function toggleAdmin(){const a=document.getElementById('admin');a.classList.toggle('hidden');if(!a.classList.contains('hidden'))renderTeachers();}
+function renderTeachers(){
+  const t=loadTeachers();
+  document.getElementById('teacherTable').innerHTML='<tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th></th></tr>'+t.map((x,i)=>'<tr><td>'+x.name+'</td><td>'+x.user+'</td><td>'+x.role+'</td><td>'+(x.user==='admin'?'':'<button onclick="delTeacher('+i+')">Eliminar</button>')+'</td></tr>').join('');
+}
+function addTeacher(){
+  const name=document.getElementById('newName').value.trim(),user=document.getElementById('newUser').value.trim().toLowerCase(),pass=document.getElementById('newPass').value,role=document.getElementById('newRole').value;
+  const msg=document.getElementById('adminMsg'); msg.classList.remove('hidden');
+  if(!name||!user||!pass){msg.textContent='Completa nombre, usuario y contraseña.';return;}
+  const t=loadTeachers();
+  if(t.some(x=>x.user.toLowerCase()===user)){msg.textContent='Ese usuario ya existe.';return;}
+  t.push({name,user,pass,role}); saveTeachers(t); renderTeachers();
+  msg.textContent='Profesor agregado: '+name+' ('+user+'). Ya puede entrar con su contraseña.';
+  document.getElementById('newName').value='';document.getElementById('newUser').value='';document.getElementById('newPass').value='';
+}
+function delTeacher(i){const t=loadTeachers();t.splice(i,1);saveTeachers(t);renderTeachers();}
+function exportTeachers(){const blob=new Blob([JSON.stringify(loadTeachers(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='profesores-registrados.json';a.click();}
+function resetTeachers(){saveTeachers(SEED_TEACHERS.slice());renderTeachers();document.getElementById('adminMsg').textContent='Tabla restablecida a las cuentas de prueba.';document.getElementById('adminMsg').classList.remove('hidden');}
+// Restaurar sesión al recargar (misma pestaña)
+try{const s=JSON.parse(sessionStorage.getItem('integra_session')||'null');if(s){currentUser=s;setTimeout(showAppContent,0);}}catch(e){}
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 const APPS=[
 {id:'solar',icon:'🪐',t:'Sistema solar interactivo',d:'Planetas, órbitas, datos y comparador de tamaño y distancia.'},
 {id:'cuerpo',icon:'🫀',t:'Cuerpo humano interactivo',d:'Sistemas, órganos, funciones y quiz por sistema.'},

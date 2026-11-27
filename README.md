@@ -17,3 +17,11 @@ Una sola página web con 8 apps interactivas para primaria, secundaria y prepara
 8. Simulador Nimbus GED — práctica por materia (Matemáticas, Lectura, Ciencias, Estudios Sociales)
 
 En español, responsivo, un solo archivo HTML sin dependencias. Abre `index.html` en el navegador o visita la versión desplegada en Vercel.
+
+## Control de acceso
+
+La plataforma pide usuario y contraseña antes de mostrar las apps. El acceso se valida contra una tabla de profesores registrados.
+
+- Cuentas de prueba: administrador `admin` / `Admin123` y profesora demo `demo` / `Demo123`.
+- El administrador puede agregar y eliminar profesores desde el panel "Gestionar profesores", y exportar la tabla en JSON.
+- En esta versión la tabla se guarda en el navegador de cada equipo (localStorage). Para una base de datos central en servidor, con contraseñas protegidas y válida en todos los colegios, se necesita conectar la plataforma a Supabase o Firebase.
