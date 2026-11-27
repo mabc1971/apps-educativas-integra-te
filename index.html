@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apps Educativas Interactivas — Integra-TE / Grupo Educare</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f2a44;color:#12233a;line-height:1.55}
+header{background:#fff;padding:28px 20px;text-align:center}
+header .tag{display:inline-block;background:#0078d4;color:#fff;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1}
+header p{max-width:760px;margin:10px auto 0;color:#44546a}
+main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.18);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.app{border:2px solid #dbe4ee;border-radius:14px;padding:18px;cursor:pointer;text-align:left;background:#f8fafc}
+.app:hover{border-color:#0078d4}
+.app h3{font-size:18px}
+.app p{color:#55677d;font-size:14px;margin-top:6px}
+.btn{display:inline-block;background:#0078d4;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn.secondary{background:#e7eef5;color:#0f2a44}
+.btn:disabled{opacity:.5}
+input,select{padding:10px;border:2px solid #dbe4ee;border-radius:10px;font-size:15px;width:100%;margin-top:6px}
+label{font-weight:600;font-size:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.opt{border:2px solid #dbe4ee;border-radius:12px;padding:12px;cursor:pointer;background:#fff;text-align:left;font-size:15px;width:100%;margin-top:8px}
+.opt:hover{border-color:#0078d4}
+.opt.correct{border-color:#16803c;background:#e6f4ea}
+.opt.wrong{border-color:#b42318;background:#fdecea}
+.opt:disabled{cursor:default}
+.box{background:#f1f6fb;border-radius:12px;padding:16px;margin-top:14px}
+.big{font-size:28px;font-weight:900;color:#0078d4}
+small{color:#66788e}
+.hidden{display:none}
+.planet{display:inline-block;width:52px;height:52px;border-radius:50%;margin:6px;cursor:pointer;border:3px solid transparent;text-align:center;line-height:46px;font-size:20px}
+.planet.sel{border-color:#0078d4}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{border-bottom:1px solid #e7eef5;padding:8px;text-align:left;font-size:14px}
+footer{text-align:center;color:#cbd8e6;padding:20px;font-size:14px}
+a{color:#0078d4}
+.maze{display:grid;grid-template-columns:repeat(5,52px);gap:4px;margin:14px 0}
+.cell{width:52px;height:52px;border:1px solid #cbd8e6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff}
+.cell.wall{background:#334155;color:#fff}
+</style>
+</head>
+<body>
+<header>
+<span class="tag">INTEGRA-TE • GRUPO EDUCARE</span>
+<h1>Apps Educativas Interactivas</h1>
+<p>8 herramientas para primaria, secundaria y preparatoria: ciencias, matemáticas, inglés, emprendimiento, programación y práctica Nimbus GED. Toca una app para abrirla, todo funciona en esta misma página.</p>
+</header>
+<main>
+<section id="home" class="card">
+<h2>Elige una app</h2>
+<div class="grid" id="homeGrid"></div>
+<p style="margin-top:14px"><small>Ideales como demo en colegios, ferias y clases. ¿Quieres certificarte o llevar estas apps a tu colegio? <a href="https://grupoeducare.com/tarjetasdigitales/dn/marco_bernal/" target="_blank" rel="noopener">Contacta a Marco Bernal, Integra-TE</a>.</small></p>
+</section>
+
+<!-- 1 SISTEMA SOLAR -->
+<section id="app-solar" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">🪐 Sistema solar interactivo</h2>
+<p>Toca un planeta para ver sus datos. Luego compara dos planetas.</p>
+<div id="planets"></div>
+<div class="box" id="planetDetail"><b>Elige un planeta.</b></div>
+<h3 style="margin-top:16px">Comparador</h3>
+<div class="row"><div><label>Planeta A</label><select id="cmpA"></select></div><div><label>Planeta B</label><select id="cmpB"></select></div></div>
+<button class="btn" onclick="comparePlanets()">Comparar</button>
+<div class="box" id="cmpOut"></div>
+</section>
+
+<!-- 2 CUERPO HUMANO -->
+<section id="app-cuerpo" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">🫀 Cuerpo humano interactivo</h2>
+<p>Elige un sistema para ver sus órganos y su función, y luego haz el quiz.</p>
+<div class="row" id="systems"></div>
+<div class="box" id="systemDetail"><b>Elige un sistema.</b></div>
+<h3 style="margin-top:16px">Quiz del cuerpo humano</h3>
+<p id="bodyQ"></p><div id="bodyOpts"></div><div class="box hidden" id="bodyFeed"></div>
+<button class="btn hidden" id="bodyNext" onclick="nextBodyQ()">Siguiente →</button>
+<p id="bodyScore"></p>
+</section>
+
+<!-- 3 LABORATORIO -->
+<section id="app-lab" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">🧪 Laboratorio virtual de química y física</h2>
+<h3>Ácido o base — mueve el pH</h3>
+<label>pH: <span id="phVal">7</span></label>
+<input type="range" min="0" max="14" value="7" id="phRange" oninput="phChange(this.value)">
+<div class="box" id="phOut">pH 7 — Neutro, como el agua pura.</div>
+<h3 style="margin-top:18px">Circuito eléctrico</h3>
+<div class="row"><div><label>Voltaje de la pila (V)</label><input type="number" id="volt" value="9" min="0" max="24" oninput="circuit()"></div><div><label>Resistencia (Ω)</label><input type="number" id="res" value="30" min="1" max="100" oninput="circuit()"></div></div>
+<div class="box" id="circuitOut"></div>
+<h3 style="margin-top:18px">Fuerza y aceleración — F = m × a</h3>
+<div class="row"><div><label>Masa (kg)</label><input type="number" id="mass" value="10" min="1" oninput="force()"></div><div><label>Aceleración (m/s²)</label><input type="number" id="acc" value="2" min="0" oninput="force()"></div></div>
+<div class="box" id="forceOut"></div>
+</section>
+
+<!-- 4 MATEMÁTICAS -->
+<section id="app-mate" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">➗ Laboratorio de matemáticas</h2>
+<h3>Fracciones</h3>
+<div class="row"><div><label>Numerador</label><input type="number" id="num" value="3" min="0" max="12" oninput="frac()"></div><div><label>Denominador</label><input type="number" id="den" value="4" min="1" max="12" oninput="frac()"></div></div>
+<div class="box" id="fracOut"></div>
+<h3 style="margin-top:18px">Ecuación: ax + b = c</h3>
+<div class="row"><div><label>a</label><input type="number" id="ea" value="2"></div><div><label>b</label><input type="number" id="eb" value="3"></div><div><label>c</label><input type="number" id="ec" value="11"></div></div>
+<button class="btn" onclick="solveEq()">Resolver</button>
+<div class="box" id="eqOut"></div>
+<h3 style="margin-top:18px">Área y perímetro</h3>
+<div class="row"><div><label>Figura</label><select id="shape" onchange="geo()"><option value="rect">Rectángulo</option><option value="tri">Triángulo</option><option value="circ">Círculo</option></select></div><div><label>Base / radio</label><input type="number" id="g1" value="6" oninput="geo()"></div><div><label>Altura</label><input type="number" id="g2" value="4" oninput="geo()"></div></div>
+<div class="box" id="geoOut"></div>
+</section>
+
+<!-- 5 INGLÉS -->
+<section id="app-ingles" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">🔤 Juego de ortografía y vocabulario en inglés</h2>
+<p>Elige tu nivel, escucha la palabra en tu mente, elige la forma correcta en inglés y gana puntos.</p>
+<div class="row"><div><label>Nivel</label><select id="engLevel" onchange="startEng()"><option value="0">Primaria — palabras básicas</option><option value="1">Secundaria — vocabulario común</option><option value="2">Preparatoria — vocabulario avanzado</option></select></div></div>
+<p id="engWord" style="font-size:26px;font-weight:800;margin-top:14px"></p>
+<p id="engHint"></p>
+<div id="engOpts"></div>
+<div class="box hidden" id="engFeed"></div>
+<button class="btn hidden" id="engNext" onclick="nextEng()">Siguiente →</button>
+<p id="engScore"></p>
+</section>
+
+<!-- 6 EMPRENDIMIENTO -->
+<section id="app-emprende" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">💡 Simulador de emprendimiento</h2>
+<p>Crea un mini negocio: pon tu producto, costos y precio, y descubre si ganas dinero.</p>
+<div class="row">
+<div><label>Tu producto</label><input id="bizName" value="Pulseras hechas a mano"></div>
+<div><label>Costo por unidad ($)</label><input type="number" id="bizCost" value="25" min="0"></div>
+<div><label>Precio de venta ($)</label><input type="number" id="bizPrice" value="60" min="0"></div>
+<div><label>Unidades que venderás al mes</label><input type="number" id="bizUnits" value="40" min="0"></div>
+<div><label>Gastos fijos al mes ($) — material, transporte, etc.</label><input type="number" id="bizFixed" value="500" min="0"></div>
+</div>
+<button class="btn" onclick="calcBiz()">Calcular mi negocio</button>
+<div class="box" id="bizOut"></div>
+</section>
+
+<!-- 7 ROBOT -->
+<section id="app-robot" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">🤖 Programación por bloques estilo Robotopia</h2>
+<p>Arma una secuencia de bloques para llevar el robot 🤖 hasta la estrella ⭐ sin chocar con los muros ⬛. Nivel 1: llega a la estrella.</p>
+<div class="maze" id="maze"></div>
+<p><b>Tus bloques:</b> <span id="blocks"></span></p>
+<div>
+<button class="btn secondary" onclick="addBlock('↑')">↑ Adelante</button>
+<button class="btn secondary" onclick="addBlock('←')">← Girar izquierda</button>
+<button class="btn secondary" onclick="addBlock('→')">→ Girar derecha</button>
+<button class="btn secondary" onclick="clearBlocks()">Borrar</button>
+<button class="btn" onclick="runRobot()">▶ Ejecutar</button>
+</div>
+<div class="box" id="robotOut">El robot empieza mirando hacia arriba. Usa ↑ para avanzar en la dirección en la que mira, y ← / → para girar.</div>
+</section>
+
+<!-- 8 GED -->
+<section id="app-ged" class="card hidden">
+<button class="btn secondary" onclick="goHome()">← Volver</button>
+<h2 style="margin-top:12px">🎓 Simulador Nimbus GED</h2>
+<p>Práctica por materia con preguntas tipo examen. Elige una materia y responde 5 preguntas.</p>
+<div class="row" id="gedSubjects"></div>
+<p id="gedQ" style="margin-top:14px"></p><div id="gedOpts"></div>
+<div class="box hidden" id="gedFeed"></div>
+<button class="btn hidden" id="gedNext" onclick="nextGed()">Siguiente →</button>
+<p id="gedScore"></p>
+</section>
+</main>
+<footer>Integra-TE / Grupo Educare • Apps educativas interactivas</footer>
+<script>
+const APPS=[
+{id:'solar',icon:'🪐',t:'Sistema solar interactivo',d:'Planetas, órbitas, datos y comparador de tamaño y distancia.'},
+{id:'cuerpo',icon:'🫀',t:'Cuerpo humano interactivo',d:'Sistemas, órganos, funciones y quiz por sistema.'},
+{id:'lab',icon:'🧪',t:'Laboratorio virtual de química y física',d:'pH, circuitos y fuerzas con simulaciones manipulables.'},
+{id:'mate',icon:'➗',t:'Laboratorio de matemáticas',d:'Fracciones, ecuaciones, geometría y gráficas.'},
+{id:'ingles',icon:'🔤',t:'Juego de ortografía y vocabulario en inglés',d:'Niveles por grado, puntos y retos.'},
+{id:'emprende',icon:'💡',t:'Simulador de emprendimiento',d:'Crea un mini negocio: costos, precio y ganancia.'},
+{id:'robot',icon:'🤖',t:'Programación por bloques estilo Robotopia',d:'Mueve un robot por un laberinto con bloques.'},
+{id:'ged',icon:'🎓',t:'Simulador Nimbus GED',d:'Práctica por materia con preguntas tipo examen.'}
+];
+document.getElementById('homeGrid').innerHTML=APPS.map(a=>`<button class="app" onclick="openApp('${a.id}')"><h3>${a.icon} ${a.t}</h3><p>${a.d}</p></button>`).join('');
+function openApp(id){document.getElementById('home').classList.add('hidden');document.querySelectorAll('main section:not(#home)').forEach(s=>s.classList.add('hidden'));document.getElementById('app-'+id).classList.remove('hidden');window.scrollTo(0,0);}
+function goHome(){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('home').classList.remove('hidden');window.scrollTo(0,0);}
+// SOLAR
+const PLANETS=[
+{n:'Mercurio',e:'☿️',d:4879,dist:0.39,moons:0,year:88,day:'59 días',c:'#b8a99a'},
+{n:'Venus',e:'♀️',d:12104,dist:0.72,moons:0,year:225,day:'243 días',c:'#e8c47a'},
+{n:'Tierra',e:'🌍',d:12742,dist:1,moons:1,year:365,day:'24 h',c:'#4a90d9'},
+{n:'Marte',e:'♂️',d:6779,dist:1.52,moons:2,year:687,day:'24.6 h',c:'#c1440e'},
+{n:'Júpiter',e:'♃',d:139820,dist:5.2,moons:95,year:'11.9 años',day:'9.9 h',c:'#d8a679'},
+{n:'Saturno',e:'♄',d:116460,dist:9.58,moons:146,year:'29.4 años',day:'10.7 h',c:'#e3cfa0'},
+{n:'Urano',e:'♅',d:50724,dist:19.2,moons:28,year:'84 años',day:'17.2 h',c:'#7fd4d1'},
+{n:'Neptuno',e:'♆',d:49244,dist:30.1,moons:16,year:'164.8 años',day:'16.1 h',c:'#3f66d4'}];
+document.getElementById('planets').innerHTML=PLANETS.map((p,i)=>`<span class="planet" style="background:${p.c}" title="${p.n}" onclick="showPlanet(${i})">${p.e}</span>`).join('');
+document.getElementById('cmpA').innerHTML=PLANETS.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
+document.getElementById('cmpB').innerHTML=PLANETS.map((p,i)=>`<option value="${i}" ${i===4?'selected':''}>${p.n}</option>`).join('');
+function showPlanet(i){const p=PLANETS[i];document.querySelectorAll('.planet').forEach((el,j)=>el.classList.toggle('sel',j===i));document.getElementById('planetDetail').innerHTML=`<b>${p.e} ${p.n}</b><br>Diámetro: ${p.d.toLocaleString('es-MX')} km • Distancia al Sol: ${p.dist} UA • Lunas: ${p.moons} • Año: ${p.year} días • Día: ${p.day}`;}
+function comparePlanets(){const a=PLANETS[+document.getElementById('cmpA').value],b=PLANETS[+document.getElementById('cmpB').value];const r=(a.d/b.d).toFixed(2);document.getElementById('cmpOut').innerHTML=`<b>${a.n} vs ${b.n}</b><br>${a.n} mide ${a.d.toLocaleString('es-MX')} km y ${b.n} ${b.d.toLocaleString('es-MX')} km: ${a.n} es ${r} veces el diámetro de ${b.n}.<br>Distancia al Sol: ${a.dist} UA vs ${b.dist} UA. Lunas: ${a.moons} vs ${b.moons}.`;}
+showPlanet(2);
+// CUERPO
+const SYSTEMS=[
+{n:'🫀 Circulatorio',o:'Corazón, sangre y vasos sanguíneos',f:'Transporta oxígeno y nutrientes a todo el cuerpo y retira desechos.'},
+{n:'🫁 Respiratorio',o:'Nariz, tráquea, pulmones y diafragma',f:'Toma oxígeno del aire y expulsa dióxido de carbono.'},
+{n:'🍽️ Digestivo',o:'Boca, estómago e intestinos',f:'Descompone los alimentos para absorber nutrientes y energía.'},
+{n:'🧠 Nervioso',o:'Cerebro, médula espinal y nervios',f:'Controla el cuerpo, procesa información y coordina respuestas.'},
+{n:'🦴 Óseo',o:'Huesos y articulaciones',f:'Da soporte, protege órganos y permite el movimiento.'},
+{n:'💪 Muscular',o:'Músculos',f:'Produce movimiento, mantiene la postura y genera calor.'}];
+document.getElementById('systems').innerHTML=SYSTEMS.map((s,i)=>`<button class="app" onclick="showSystem(${i})"><h3>${s.n}</h3><p>${s.o}</p></button>`).join('');
+function showSystem(i){const s=SYSTEMS[i];document.getElementById('systemDetail').innerHTML=`<b>${s.n}</b><br>Órganos: ${s.o}<br>Función: ${s.f}`;}
+const BODYQ=[
+{q:'¿Qué órgano bombea la sangre por todo el cuerpo?',o:['Pulmones','Corazón','Hígado','Riñón'],a:1,e:'El corazón bombea la sangre a través de arterias y venas.'},
+{q:'¿Dónde ocurre el intercambio de oxígeno en el cuerpo?',o:['En el estómago','En los pulmones','En el cerebro','En los huesos'],a:1,e:'En los pulmones, el oxígeno pasa a la sangre y sale el dióxido de carbono.'},
+{q:'¿Qué sistema controla los movimientos y los pensamientos?',o:['Digestivo','Óseo','Nervioso','Muscular'],a:2,e:'El sistema nervioso, con el cerebro como centro de control.'},
+{q:'¿Cuál es la función principal del esqueleto?',o:['Bombear sangre','Dar soporte y proteger órganos','Digerir alimentos','Respirar'],a:1,e:'Los huesos dan estructura, protegen órganos como el cerebro y permiten movernos.'},
+{q:'¿Dónde se absorben la mayoría de los nutrientes de los alimentos?',o:['En el estómago','En el intestino delgado','En la boca','En el hígado'],a:1,e:'En el intestino delgado los nutrientes pasan a la sangre.'},
+{q:'¿Qué músculo permite respirar al bajar y subir?',o:['El corazón','El diafragma','El bíceps','El estómago'],a:1,e:'El diafragma es el músculo principal de la respiración.'}];
+let bIdx=0,bScore=0;
+function showBodyQ(){const q=BODYQ[bIdx];document.getElementById('bodyQ').textContent=(bIdx+1)+'. '+q.q;document.getElementById('bodyFeed').classList.add('hidden');document.getElementById('bodyNext').classList.add('hidden');const box=document.getElementById('bodyOpts');box.innerHTML='';q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+t;b.onclick=()=>{document.querySelectorAll('#bodyOpts .opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('correct');else if(j===i)x.classList.add('wrong');});if(i===q.a)bScore++;const f=document.getElementById('bodyFeed');f.innerHTML=(i===q.a?'✅ Correcto. ':'❌ Incorrecto. ')+q.e;f.classList.remove('hidden');document.getElementById('bodyNext').textContent=bIdx===BODYQ.length-1?'Ver puntaje →':'Siguiente →';document.getElementById('bodyNext').classList.remove('hidden');};box.appendChild(b);});}
+function nextBodyQ(){bIdx++;if(bIdx>=BODYQ.length){document.getElementById('bodyScore').innerHTML=`<b>Puntaje: ${bScore} de ${BODYQ.length}.</b> `+(bScore>=4?'¡Muy bien!':'Repasa los sistemas y vuelve a intentarlo.');document.getElementById('bodyQ').textContent='Quiz terminado.';document.getElementById('bodyOpts').innerHTML='';document.getElementById('bodyNext').classList.add('hidden');bIdx=0;bScore=0;return;}showBodyQ();}
+showBodyQ();
+// LAB
+function phChange(v){document.getElementById('phVal').textContent=v;let t=v<7?'Ácido — como el jugo de limón (pH bajo).':v>7?'Base o alcalino — como el jabón (pH alto).':'Neutro, como el agua pura.';document.getElementById('phOut').textContent='pH '+v+' — '+t;}
+function circuit(){const V=+document.getElementById('volt').value||0,R=+document.getElementById('res').value||1;const I=V/R;document.getElementById('circuitOut').innerHTML=`Corriente I = V ÷ R = ${V} ÷ ${R} = <b>${I.toFixed(2)} A</b>.<br>${I>0.3?'💡 El foco brilla fuerte.':I>0.1?'💡 El foco brilla poco.':'💡 El foco casi no prende: sube el voltaje o baja la resistencia.'}`;}
+function force(){const m=+document.getElementById('mass').value||0,a=+document.getElementById('acc').value||0;document.getElementById('forceOut').innerHTML=`Fuerza F = m × a = ${m} × ${a} = <b>${(m*a).toFixed(1)} N</b> (newtons).`;}
+circuit();force();
+// MATE
+function frac(){const n=+document.getElementById('num').value||0,d=+document.getElementById('den').value||1;const pct=Math.round(n/d*100);document.getElementById('fracOut').innerHTML=`<b>${n}/${d}</b> = ${(n/d).toFixed(2)} = ${pct}% del entero.<br>${'🟦'.repeat(Math.min(n,12))}${'⬜'.repeat(Math.max(0,Math.min(d,12)-n))} <small>(${n} de ${d} partes)</small>`;}
+function solveEq(){const a=+document.getElementById('ea').value,b=+document.getElementById('eb').value,c=+document.getElementById('ec').value;if(a===0){document.getElementById('eqOut').textContent='a no puede ser 0.';return;}const x=(c-b)/a;document.getElementById('eqOut').innerHTML=`${a}x + ${b} = ${c} → ${a}x = ${c-b} → <b>x = ${x}</b>. Comprueba: ${a}×${x} + ${b} = ${a*x+b}.`;}
+function geo(){const s=document.getElementById('shape').value,g1=+document.getElementById('g1').value||0,g2=+document.getElementById('g2').value||0;let out='';if(s==='rect')out=`Rectángulo ${g1} × ${g2}: área = <b>${g1*g2}</b>, perímetro = <b>${2*(g1+g2)}</b>.`;if(s==='tri')out=`Triángulo base ${g1}, altura ${g2}: área = <b>${(g1*g2/2).toFixed(1)}</b>.`;if(s==='circ')out=`Círculo radio ${g1}: área = π × r² = <b>${(Math.PI*g1*g1).toFixed(1)}</b>, circunferencia = <b>${(2*Math.PI*g1).toFixed(1)}</b>.`;document.getElementById('geoOut').innerHTML=out;}
+frac();geo();
+// INGLÉS
+const ENG=[
+[{w:'Apple',h:'Una fruta roja o verde. Se dice "manzana".',o:['Apple','Aple','Appel','Apel'],a:0},{w:'Dog',h:'Es una mascota que ladra.',o:['Dag','Dog','Dug','Doc'],a:1},{w:'School',h:'El lugar donde estudias.',o:['Scool','Schol','School','Skul'],a:2},{w:'Book',h:'Lo lees para aprender.',o:['Bok','Book','Bouk','Boock'],a:1},{w:'Friend',h:'Una persona que te quiere y juega contigo.',o:['Frend','Friend','Freind','Fryend'],a:1}],
+[{w:'Beautiful',h:'Significa "hermoso/a".',o:['Beautifull','Beautiful','Butiful','Beutiful'],a:1},{w:'Library',h:'Lugar con muchos libros.',o:['Libary','Library','Librery','Lybrary'],a:1},{w:'Because',h:'Significa "porque".',o:['Becaus','Because','Becouse','Bicause'],a:1},{w:'Important',h:'Algo que importa mucho.',o:['Importent','Important','Inportant','Importan'],a:1},{w:'Knowledge',h:'Lo que sabes: conocimiento.',o:['Nowledge','Knowledge','Knowlege','Knollege'],a:1}],
+[{w:'Entrepreneur',h:'Una persona que crea un negocio.',o:['Entrepeneur','Entrepreneur','Entreprenuer','Enterpreneur'],a:1},{w:'Environment',h:'El medio ambiente que nos rodea.',o:['Enviroment','Environment','Environmet','Envirenment'],a:1},{w:'Responsibility',h:'Ser responsable de tus actos.',o:['Responsability','Responsibilty','Responsibility','Resposibility'],a:2},{w:'Opportunity',h:'Una oportunidad que debes aprovechar.',o:['Oportunity','Opportunety','Opportunity','Oportunitty'],a:2},{w:'Achievement',h:'Un logro después de esforzarte.',o:['Achievment','Achievement','Achevement','Achivement'],a:1}]];
+let eIdx=0,eScore=0;
+function startEng(){eIdx=0;eScore=0;document.getElementById('engScore').textContent='';showEng();}
+function showEng(){const lvl=+document.getElementById('engLevel').value;const q=ENG[lvl][eIdx];document.getElementById('engHint').textContent=q.h;document.getElementById('engWord').textContent='¿Cómo se escribe?';document.getElementById('engFeed').classList.add('hidden');document.getElementById('engNext').classList.add('hidden');const box=document.getElementById('engOpts');box.innerHTML='';q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{document.querySelectorAll('#engOpts .opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('correct');else if(j===i)x.classList.add('wrong');});if(i===q.a)eScore++;const f=document.getElementById('engFeed');f.innerHTML=(i===q.a?'✅ Correcto: ':'❌ La forma correcta es ')+'<b>'+q.w+'</b>.';f.classList.remove('hidden');document.getElementById('engNext').textContent=eIdx===4?'Ver puntaje →':'Siguiente →';document.getElementById('engNext').classList.remove('hidden');};box.appendChild(b);});}
+function nextEng(){eIdx++;if(eIdx>=5){document.getElementById('engScore').innerHTML=`<b>Puntaje: ${eScore} de 5.</b> `+(eScore>=4?'¡Excellent!':'Good try — sigue practicando.');document.getElementById('engWord').textContent='¡Nivel terminado!';document.getElementById('engOpts').innerHTML='';document.getElementById('engNext').classList.add('hidden');eIdx=0;eScore=0;return;}showEng();}
+startEng();
+// EMPRENDIMIENTO
+function calcBiz(){const name=document.getElementById('bizName').value||'Tu producto';const cost=+document.getElementById('bizCost').value||0,price=+document.getElementById('bizPrice').value||0,units=+document.getElementById('bizUnits').value||0,fixed=+document.getElementById('bizFixed').value||0;const margin=price-cost,rev=price*units,totalCost=cost*units+fixed,profit=rev-totalCost,be=fixed/(margin||1);document.getElementById('bizOut').innerHTML=`<b>${name}</b><br>Ganancia por unidad: $${margin} (${price} − ${cost})<br>Ventas: $${rev.toLocaleString('es-MX')} • Costos totales: $${totalCost.toLocaleString('es-MX')}<br><span class="big">${profit>=0?'Ganancia: $'+profit.toLocaleString('es-MX'):'Pérdida: $'+Math.abs(profit).toLocaleString('es-MX')}</span><br>Necesitas vender al menos <b>${Math.ceil(be)} unidades</b> al mes para cubrir tus gastos (punto de equilibrio).<br>${profit>=0?'✅ Tu negocio gana dinero. ¿Puedes vender más o bajar costos?':'⚠️ Con estos números pierdes dinero. Sube el precio, baja el costo o vende más unidades.'}`;}
+// ROBOT
+let robot={x:0,y:4,dir:0}; // dir 0 up,1 right,2 down,3 left
+let blocks=[];
+const WALLS=[[1,1],[2,1],[3,3],[1,3]];
+const GOAL=[4,0];
+function drawMaze(){const m=document.getElementById('maze');m.innerHTML='';for(let y=0;y<5;y++)for(let x=0;x<5;x++){const c=document.createElement('div');c.className='cell';if(WALLS.some(w=>w[0]===x&&w[1]===y))c.classList.add('wall');if(x===GOAL[0]&&y===GOAL[1])c.textContent='⭐';if(x===robot.x&&y===robot.y)c.textContent='🤖';m.appendChild(c);}}
+function addBlock(b){blocks.push(b);document.getElementById('blocks').textContent=blocks.join(' ');}
+function clearBlocks(){blocks=[];robot={x:0,y:4,dir:0};drawMaze();document.getElementById('blocks').textContent='';document.getElementById('robotOut').textContent='Robot reiniciado.';}
+function runRobot(){robot={x:0,y:4,dir:0};let hit=false;for(const b of blocks){if(b==='←')robot.dir=(robot.dir+3)%4;else if(b==='→')robot.dir=(robot.dir+1)%4;else{let nx=robot.x,ny=robot.y;if(robot.dir===0)ny--;if(robot.dir===1)nx++;if(robot.dir===2)ny++;if(robot.dir===3)nx--;if(nx<0||nx>4||ny<0||ny>4||WALLS.some(w=>w[0]===nx&&w[1]===ny)){hit=true;break;}robot.x=nx;robot.y=ny;}}drawMaze();document.getElementById('robotOut').innerHTML=hit?'💥 ¡El robot chocó con un muro o se salió! Cambia tus bloques y vuelve a intentarlo.':(robot.x===GOAL[0]&&robot.y===GOAL[1]?'🎉 ¡Lo lograste! El robot llegó a la estrella.':'El robot terminó en otra casilla. Revisa el orden de tus bloques y vuelve a intentarlo.');}
+drawMaze();
+// GED
+const GED={
+'Matemáticas':[
+{q:'Si 3x + 5 = 20, ¿cuánto vale x?',o:['3','5','10','15'],a:1,e:'3x = 15, por lo tanto x = 5.'},
+{q:'¿Cuál es el 25% de 200?',o:['25','50','75','100'],a:1,e:'25% de 200 = 200 × 0.25 = 50.'},
+{q:'Un rectángulo mide 8 cm por 5 cm. ¿Su área?',o:['13 cm²','26 cm²','40 cm²','45 cm²'],a:2,e:'Área = base × altura = 8 × 5 = 40 cm².'},
+{q:'¿Qué número sigue? 2, 6, 18, 54, …',o:['108','162','72','96'],a:1,e:'Cada número se multiplica por 3: 54 × 3 = 162.'},
+{q:'Si un libro cuesta $120 con 20% de descuento, ¿cuánto pagas?',o:['$96','$100','$80','$24'],a:0,e:'20% de 120 es 24, así que pagas 120 − 24 = $96.'}],
+'Lectura':[
+{q:'¿Cuál es la idea principal de un texto?',o:['El primer párrafo','El tema central que el autor quiere comunicar','El título','La última oración'],a:1,e:'La idea principal es el mensaje central del texto.'},
+{q:'Un sinónimo de "rápido" es:',o:['Lento','Veloz','Tranquilo','Pesado'],a:1,e:'Veloz significa lo mismo que rápido.'},
+{q:'¿Qué es un argumento?',o:['Una historia inventada','Una razón que apoya una idea','Un título','Un resumen'],a:1,e:'Un argumento es una razón o evidencia que apoya una afirmación.'},
+{q:'Si un autor escribe para convencer, su propósito es:',o:['Informar','Entretener','Persuadir','Describir'],a:2,e:'Persuadir es convencer al lector de una idea o acción.'},
+{q:'¿Qué significa inferir al leer?',o:['Copiar el texto','Deducir algo que no está escrito directamente','Memorizar','Subrayar'],a:1,e:'Inferir es sacar una conclusión con pistas del texto.'}],
+'Ciencias':[
+{q:'¿Qué gas necesitan las plantas para la fotosíntesis?',o:['Oxígeno','Nitrógeno','Dióxido de carbono','Hidrógeno'],a:2,e:'Las plantas usan CO₂, agua y luz para producir oxígeno y glucosa.'},
+{q:'¿Cuál es la unidad de fuerza?',o:['Watt','Newton','Joule','Volt'],a:1,e:'La fuerza se mide en newtons (N).'},
+{q:'¿Qué órgano bombea la sangre?',o:['Pulmones','Hígado','Corazón','Riñón'],a:2,e:'El corazón bombea la sangre por todo el cuerpo.'},
+{q:'El agua hierve a:',o:['50 °C','80 °C','100 °C','120 °C'],a:2,e:'A nivel del mar, el agua hierve a 100 °C.'},
+{q:'¿Qué planeta es conocido como el planeta rojo?',o:['Venus','Marte','Júpiter','Saturno'],a:1,e:'Marte es el planeta rojo por su óxido de hierro.'}],
+'Estudios Sociales':[
+{q:'¿Cuál es la capital de México?',o:['Guadalajara','Monterrey','Ciudad de México','Puebla'],a:2,e:'La Ciudad de México es la capital del país.'},
+{q:'¿Qué documento establece los derechos y la organización del país?',o:['Un reglamento escolar','La Constitución','Un contrato','Una ley municipal'],a:1,e:'La Constitución es la ley suprema de México.'},
+{q:'La Independencia de México inició en:',o:['1810','1910','1821','1808'],a:0,e:'Inició el 16 de septiembre de 1810 con el Grito de Dolores.'},
+{q:'¿Qué es la democracia?',o:['El gobierno de una sola persona','El gobierno del pueblo, por el pueblo','Un sistema sin leyes','El gobierno de los militares'],a:1,e:'En democracia, el pueblo elige a sus gobernantes por votación.'},
+{q:'¿Cuál es el río más largo de México?',o:['Río Bravo','Río Lerma','Río Balsas','Río Grijalva'],a:0,e:'El Río Bravo es el más largo, con unos 3,000 km.'}]};
+let gedSubject='Matemáticas',gIdx=0,gScore=0;
+document.getElementById('gedSubjects').innerHTML=Object.keys(GED).map(s=>`<button class="app" onclick="startGed('${s}')"><h3>${s}</h3><p>5 preguntas tipo examen</p></button>`).join('');
+function startGed(s){gedSubject=s;gIdx=0;gScore=0;document.getElementById('gedScore').textContent='';showGed();}
+function showGed(){const q=GED[gedSubject][gIdx];document.getElementById('gedQ').textContent=gedSubject+' — '+(gIdx+1)+'. '+q.q;document.getElementById('gedFeed').classList.add('hidden');document.getElementById('gedNext').classList.add('hidden');const box=document.getElementById('gedOpts');box.innerHTML='';q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+t;b.onclick=()=>{document.querySelectorAll('#gedOpts .opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('correct');else if(j===i)x.classList.add('wrong');});if(i===q.a)gScore++;const f=document.getElementById('gedFeed');f.innerHTML=(i===q.a?'✅ Correcto. ':'❌ Incorrecto. ')+q.e;f.classList.remove('hidden');document.getElementById('gedNext').textContent=gIdx===4?'Ver puntaje →':'Siguiente →';document.getElementById('gedNext').classList.remove('hidden');};box.appendChild(b);});}
+function nextGed(){gIdx++;if(gIdx>=5){document.getElementById('gedScore').innerHTML=`<b>${gedSubject}: ${gScore} de 5.</b> `+(gScore>=4?'¡Muy bien, vas por buen camino para Nimbus GED!':'Repasa el tema y vuelve a practicar.');document.getElementById('gedQ').textContent='Práctica terminada. Elige otra materia para seguir.';document.getElementById('gedOpts').innerHTML='';document.getElementById('gedNext').classList.add('hidden');return;}showGed();}
+startGed('Matemáticas');
+</script>
+</body>
+</html>
