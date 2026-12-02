@@ -25,3 +25,7 @@ La plataforma pide usuario y contraseña antes de mostrar las apps. El acceso se
 - Cuentas de prueba: administrador `admin` / `Admin123` y profesora demo `demo` / `Demo123`.
 - El administrador puede agregar y eliminar profesores desde el panel "Gestionar profesores", y exportar la tabla en JSON.
 - En esta versión la tabla se guarda en el navegador de cada equipo (localStorage). Para una base de datos central en servidor, con contraseñas protegidas y válida en todos los colegios, se necesita conectar la plataforma a Supabase o Firebase.
+
+## Cuerpo humano que baila
+
+La app de Cuerpo Humano incluye el personaje anatómico bailando (animación con botón para pausar), un globo que explica cada sistema y cada parte al tocarla (corazón, pulmones, cerebro, cráneo, fémur, músculos, estómago e intestinos), y un quiz de 3 preguntas por sistema.

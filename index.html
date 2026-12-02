@@ -42,6 +42,12 @@ a{color:#0078d4}
 .maze{display:grid;grid-template-columns:repeat(5,52px);gap:4px;margin:14px 0}
 .cell{width:52px;height:52px;border:1px solid #cbd8e6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff}
 .cell.wall{background:#334155;color:#fff}
+.dance{animation:dance 1s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-14px) rotate(3deg)}50%{transform:translateY(0) rotate(-3deg)}75%{transform:translateY(-10px) rotate(3deg)}}
+.dance.paused{animation-play-state:paused}
+.char-img{max-width:260px;width:100%;border-radius:16px;display:block;margin:0 auto}
+.speech{background:#e6f4ea;border:2px solid #16803c;border-radius:14px;padding:14px;margin-top:12px;font-size:16px}
+.part-btn{margin:4px 6px 0 0}
 </style>
 </head>
 <body>
@@ -101,10 +107,16 @@ a{color:#0078d4}
 <section id="app-cuerpo" class="card hidden">
 <button class="btn secondary" onclick="goHome()">← Volver</button>
 <h2 style="margin-top:12px">🫀 Cuerpo humano interactivo</h2>
-<p>Elige un sistema para ver sus órganos y su función, y luego haz el quiz.</p>
+<p>¡Tu guía baila mientras te explica! Toca una parte del cuerpo para que te la explique, elige un sistema y luego haz el quiz de ese sistema.</p>
+<div style="text-align:center">
+<img id="danceChar" class="char-img dance" src="personaje-cuerpo-humano.jpg" alt="Personaje del cuerpo humano bailando">
+<br><button class="btn secondary" id="danceBtn" onclick="toggleDance()">⏸ Pausar baile</button>
+</div>
+<div class="speech" id="danceBubble">👋 ¡Hola! Soy tu guía del cuerpo humano. Toca una parte de mi cuerpo y te explico qué hace. ¡Vamos a bailar mientras aprendemos!</div>
+<div id="parts" style="margin-top:12px"></div>
 <div class="row" id="systems"></div>
 <div class="box" id="systemDetail"><b>Elige un sistema.</b></div>
-<h3 style="margin-top:16px">Quiz del cuerpo humano</h3>
+<h3 style="margin-top:16px" id="bodyQuizTitle">Quiz del cuerpo humano</h3>
 <p id="bodyQ"></p><div id="bodyOpts"></div><div class="box hidden" id="bodyFeed"></div>
 <button class="btn hidden" id="bodyNext" onclick="nextBodyQ()">Siguiente →</button>
 <p id="bodyScore"></p>
@@ -279,6 +291,18 @@ function showPlanet(i){const p=PLANETS[i];document.querySelectorAll('.planet').f
 function comparePlanets(){const a=PLANETS[+document.getElementById('cmpA').value],b=PLANETS[+document.getElementById('cmpB').value];const r=(a.d/b.d).toFixed(2);document.getElementById('cmpOut').innerHTML=`<b>${a.n} vs ${b.n}</b><br>${a.n} mide ${a.d.toLocaleString('es-MX')} km y ${b.n} ${b.d.toLocaleString('es-MX')} km: ${a.n} es ${r} veces el diámetro de ${b.n}.<br>Distancia al Sol: ${a.dist} UA vs ${b.dist} UA. Lunas: ${a.moons} vs ${b.moons}.`;}
 showPlanet(2);
 // CUERPO
+function toggleDance(){const el=document.getElementById('danceChar');const btn=document.getElementById('danceBtn');el.classList.toggle('paused');btn.textContent=el.classList.contains('paused')?'▶ ¡A bailar!':'⏸ Pausar baile';}
+const PARTS=[
+{n:'❤️ Corazón',t:'Soy el corazón: bombeo sangre a todo el cuerpo, como un motor que nunca se detiene. Late unas 100,000 veces al día.'},
+{n:'🫁 Pulmones',t:'Somos los pulmones: tomamos el oxígeno del aire y sacamos el dióxido de carbono. Respiramos unas 20,000 veces al día.'},
+{n:'🧠 Cerebro',t:'Soy el cerebro: pienso, recuerdo, aprendo y mando órdenes a todo el cuerpo. Soy el director de orquesta.'},
+{n:'🦴 Cráneo',t:'Soy el cráneo: protejo el cerebro como un casco. Sin mí, el cerebro estaría desprotegido.'},
+{n:'🦴 Fémur',t:'Soy el fémur, el hueso más largo y fuerte del cuerpo. Está en el muslo y sostiene tu peso al caminar y bailar.'},
+{n:'💪 Músculos',t:'Somos los músculos: más de 600. Nos contraemos para movernos, mantener la postura y hasta sonreír.'},
+{n:'🍽️ Estómago',t:'Soy el estómago: mezclo la comida con jugos que la descomponen para sacar energía.'},
+{n:'🫘 Intestinos',t:'Somos los intestinos: absorbemos los nutrientes de la comida y los pasamos a la sangre.'}];
+document.getElementById('parts').innerHTML=PARTS.map((x,i)=>`<button class="btn secondary part-btn" onclick="explainPart(${i})">${x.n}</button>`).join('');
+function explainPart(i){document.getElementById('danceBubble').textContent=PARTS[i].t;}
 const SYSTEMS=[
 {n:'🫀 Circulatorio',o:'Corazón, sangre y vasos sanguíneos',f:'Transporta oxígeno y nutrientes a todo el cuerpo y retira desechos.'},
 {n:'🫁 Respiratorio',o:'Nariz, tráquea, pulmones y diafragma',f:'Toma oxígeno del aire y expulsa dióxido de carbono.'},
@@ -287,17 +311,25 @@ const SYSTEMS=[
 {n:'🦴 Óseo',o:'Huesos y articulaciones',f:'Da soporte, protege órganos y permite el movimiento.'},
 {n:'💪 Muscular',o:'Músculos',f:'Produce movimiento, mantiene la postura y genera calor.'}];
 document.getElementById('systems').innerHTML=SYSTEMS.map((s,i)=>`<button class="app" onclick="showSystem(${i})"><h3>${s.n}</h3><p>${s.o}</p></button>`).join('');
-function showSystem(i){const s=SYSTEMS[i];document.getElementById('systemDetail').innerHTML=`<b>${s.n}</b><br>Órganos: ${s.o}<br>Función: ${s.f}`;}
-const BODYQ=[
+function showSystem(i){const s=SYSTEMS[i];document.getElementById('systemDetail').innerHTML=`<b>${s.n}</b><br>Órganos: ${s.o}<br>Función: ${s.f}`;document.getElementById('danceBubble').textContent='Sistema '+s.n+': '+s.f;document.getElementById('bodyQuizTitle').textContent='Quiz: '+s.n;BODYQ=BODYQ_BY_SYSTEM[i];bIdx=0;bScore=0;document.getElementById('bodyScore').textContent='';showBodyQ();}
+const _OLD_BODYQ=[
 {q:'¿Qué órgano bombea la sangre por todo el cuerpo?',o:['Pulmones','Corazón','Hígado','Riñón'],a:1,e:'El corazón bombea la sangre a través de arterias y venas.'},
 {q:'¿Dónde ocurre el intercambio de oxígeno en el cuerpo?',o:['En el estómago','En los pulmones','En el cerebro','En los huesos'],a:1,e:'En los pulmones, el oxígeno pasa a la sangre y sale el dióxido de carbono.'},
 {q:'¿Qué sistema controla los movimientos y los pensamientos?',o:['Digestivo','Óseo','Nervioso','Muscular'],a:2,e:'El sistema nervioso, con el cerebro como centro de control.'},
 {q:'¿Cuál es la función principal del esqueleto?',o:['Bombear sangre','Dar soporte y proteger órganos','Digerir alimentos','Respirar'],a:1,e:'Los huesos dan estructura, protegen órganos como el cerebro y permiten movernos.'},
 {q:'¿Dónde se absorben la mayoría de los nutrientes de los alimentos?',o:['En el estómago','En el intestino delgado','En la boca','En el hígado'],a:1,e:'En el intestino delgado los nutrientes pasan a la sangre.'},
 {q:'¿Qué músculo permite respirar al bajar y subir?',o:['El corazón','El diafragma','El bíceps','El estómago'],a:1,e:'El diafragma es el músculo principal de la respiración.'}];
+const BODYQ_BY_SYSTEM=[
+[{q:'¿Qué órgano bombea la sangre por todo el cuerpo?',o:['Pulmones','Corazón','Hígado','Riñón'],a:1,e:'El corazón bombea la sangre a través de arterias y venas.'},{q:'¿Qué transporta la sangre?',o:['Oxígeno y nutrientes','Solo agua','Solo aire','Nada'],a:0,e:'La sangre transporta oxígeno y nutrientes a todo el cuerpo.'},{q:'¿Cuántas veces late el corazón al día, aproximadamente?',o:['1,000','10,000','100,000','1,000,000'],a:2,e:'El corazón late unas 100,000 veces al día.'}],
+[{q:'¿Dónde ocurre el intercambio de oxígeno en el cuerpo?',o:['En el estómago','En los pulmones','En el cerebro','En los huesos'],a:1,e:'En los pulmones, el oxígeno pasa a la sangre y sale el dióxido de carbono.'},{q:'¿Qué músculo permite respirar al bajar y subir?',o:['El corazón','El diafragma','El bíceps','El estómago'],a:1,e:'El diafragma es el músculo principal de la respiración.'},{q:'¿Por dónde entra el aire al cuerpo?',o:['Por los oídos','Por la nariz y la boca','Por la piel','Por los ojos'],a:1,e:'El aire entra por la nariz y la boca, y llega a los pulmones.'}],
+[{q:'¿Dónde se absorben la mayoría de los nutrientes de los alimentos?',o:['En el estómago','En el intestino delgado','En la boca','En el hígado'],a:1,e:'En el intestino delgado los nutrientes pasan a la sangre.'},{q:'¿Qué hace el estómago?',o:['Bombear sangre','Mezclar y descomponer la comida','Respirar','Pensar'],a:1,e:'El estómago mezcla la comida con jugos que la descomponen.'},{q:'¿Para qué sirve la digestión?',o:['Para dormir','Para convertir la comida en energía','Para correr','Para ver'],a:1,e:'La digestión convierte lo que comes en energía y nutrientes.'}],
+[{q:'¿Qué sistema controla los movimientos y los pensamientos?',o:['Digestivo','Óseo','Nervioso','Muscular'],a:2,e:'El sistema nervioso, con el cerebro como centro de control.'},{q:'¿Cuál es el centro de control del cuerpo?',o:['El corazón','El cerebro','El estómago','El pulmón'],a:1,e:'El cerebro piensa, recuerda y manda órdenes a todo el cuerpo.'},{q:'¿Qué lleva los mensajes del cerebro al cuerpo?',o:['La sangre','Los nervios','Los huesos','Los músculos'],a:1,e:'Los nervios llevan las órdenes del cerebro a cada parte del cuerpo.'}],
+[{q:'¿Cuál es la función principal del esqueleto?',o:['Bombear sangre','Dar soporte y proteger órganos','Digerir alimentos','Respirar'],a:1,e:'Los huesos dan estructura, protegen órganos como el cerebro y permiten movernos.'},{q:'¿Cuál es el hueso más largo del cuerpo?',o:['El cráneo','El fémur','La costilla','El brazo'],a:1,e:'El fémur, en el muslo, es el hueso más largo y fuerte.'},{q:'¿Cuántos huesos tiene un adulto, aproximadamente?',o:['106','206','306','56'],a:1,e:'Un adulto tiene 206 huesos.'}],
+[{q:'¿Cuántos músculos tiene el cuerpo, aproximadamente?',o:['Más de 600','50','100','200'],a:0,e:'Tenemos más de 600 músculos.'},{q:'¿Qué hacen los músculos?',o:['Bombear sangre','Producir movimiento y mantener la postura','Digerir','Respirar'],a:1,e:'Los músculos producen movimiento, mantienen la postura y generan calor.'},{q:'¿Qué músculo nunca descansa?',o:['El bíceps','El corazón','El diafragma','La pierna'],a:1,e:'El corazón es un músculo que late sin parar toda la vida.'}]];
+let BODYQ=BODYQ_BY_SYSTEM[0];
 let bIdx=0,bScore=0;
 function showBodyQ(){const q=BODYQ[bIdx];document.getElementById('bodyQ').textContent=(bIdx+1)+'. '+q.q;document.getElementById('bodyFeed').classList.add('hidden');document.getElementById('bodyNext').classList.add('hidden');const box=document.getElementById('bodyOpts');box.innerHTML='';q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+t;b.onclick=()=>{document.querySelectorAll('#bodyOpts .opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('correct');else if(j===i)x.classList.add('wrong');});if(i===q.a)bScore++;const f=document.getElementById('bodyFeed');f.innerHTML=(i===q.a?'✅ Correcto. ':'❌ Incorrecto. ')+q.e;f.classList.remove('hidden');document.getElementById('bodyNext').textContent=bIdx===BODYQ.length-1?'Ver puntaje →':'Siguiente →';document.getElementById('bodyNext').classList.remove('hidden');};box.appendChild(b);});}
-function nextBodyQ(){bIdx++;if(bIdx>=BODYQ.length){document.getElementById('bodyScore').innerHTML=`<b>Puntaje: ${bScore} de ${BODYQ.length}.</b> `+(bScore>=4?'¡Muy bien!':'Repasa los sistemas y vuelve a intentarlo.');document.getElementById('bodyQ').textContent='Quiz terminado.';document.getElementById('bodyOpts').innerHTML='';document.getElementById('bodyNext').classList.add('hidden');bIdx=0;bScore=0;return;}showBodyQ();}
+function nextBodyQ(){bIdx++;if(bIdx>=BODYQ.length){document.getElementById('bodyScore').innerHTML=`<b>Puntaje: ${bScore} de ${BODYQ.length}.</b> `+(bScore>=2?'¡Muy bien!':'Repasa los sistemas y vuelve a intentarlo.');document.getElementById('bodyQ').textContent='Quiz terminado.';document.getElementById('bodyOpts').innerHTML='';document.getElementById('bodyNext').classList.add('hidden');bIdx=0;bScore=0;return;}showBodyQ();}
 showBodyQ();
 // LAB
 function phChange(v){document.getElementById('phVal').textContent=v;let t=v<7?'Ácido — como el jugo de limón (pH bajo).':v>7?'Base o alcalino — como el jabón (pH alto).':'Neutro, como el agua pura.';document.getElementById('phOut').textContent='pH '+v+' — '+t;}
